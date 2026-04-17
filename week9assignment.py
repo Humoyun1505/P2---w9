@@ -12,7 +12,9 @@ class Employee:
         self.ratings.append(rating)
 
     def avg_rating(self) -> float:
-        return sum(self.ratings) / len(self.ratings) if self.ratings else 0.0
+        if self.ratings == []:
+            return 0.0
+        return sum(self.ratings) / len(self.ratings)
 
 
 @dataclass
@@ -24,32 +26,43 @@ class Department:
     staff_count: int = field(init=False)
 
     def __post_init__(self):
-        self._refresh()
-
-    def _refresh(self): 
         self.staff_count = len(self.employees)
 
     def hire(self, employee: Employee) -> bool:
         if self.staff_count < self.headcount:
             self.employees.append(employee)
-            self._refresh()
+            self.staff_count += 1
             return True
         return False
 
     def star_employee(self) -> str:
-        if not self.employees:
+        if len(self.employees) == 0:
             return "No data"
 
-        best = max(self.employees, key=lambda e: e.avg_rating())
-        return best.name if best.avg_rating() > 0 else "No data"
+        best = None
+        best_avg = 0
+
+        for e in self.employees:
+            avg = e.avg_rating()
+            if avg > best_avg:
+                best_avg = avg
+                best = e
+
+        if best is None or best_avg == 0:
+            return "No data"
+
+        return best.name
 
     def dept_stats(self) -> str:
-        result = f"{self.dept_name} ({self.manager}):"
+        text = f"{self.dept_name} ({self.manager}):\n"
+
         for e in self.employees:
-            result += f"\n  {e.name} - {e.shifts_worked} shifts, avg {e.avg_rating():.1f} rating"
-        result += f"\nStaff: {self.staff_count}/{self.headcount}"
-        return result
-    
+            avg = round(e.avg_rating(), 1)
+            text += f"  {e.name} - {e.shifts_worked} shifts, avg {avg} rating\n"
+
+        text += f"Staff: {self.staff_count}/{self.headcount}"
+        return text
+   
 e1 = Employee("Maya", "E201")
 e2 = Employee("Ryan", "E202")
 e3 = Employee("Zara", "E203")
